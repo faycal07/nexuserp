@@ -195,3 +195,13 @@ def test_security_headers_and_rate_limit(client):
     assert (allowed2, rem2) == (True, 0)
     assert (allowed3, rem3) == (False, 0)
 
+    from app.core.config import Settings
+
+    assert Settings.normalize_database_url("postgres://u:p@host/db?sslmode=require").startswith(
+        "postgresql+psycopg://"
+    )
+    assert Settings.normalize_database_url("postgresql://u:p@host/db").startswith(
+        "postgresql+psycopg://"
+    )
+    assert Settings.normalize_database_url("sqlite:///test.db") == "sqlite:///test.db"
+

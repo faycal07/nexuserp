@@ -1,0 +1,29 @@
+# Render Blueprint for NexusERP Backend (Free Tier)
+# Connect a free Neon PostgreSQL database (no 30-day expiry) via DATABASE_URL.
+services:
+  - type: web
+    name: nexuserp-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && python -m app.db.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: APP_ENV
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Paste your Neon connection string here
+      - key: CORS_ORIGINS
+        sync: false # Paste your Vercel URL (e.g. https://nexuserp.vercel.app)
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: RATE_LIMIT_API_PER_MINUTE
+        value: "120"
+      - key: RATE_LIMIT_AUTH_PER_MINUTE
+        value: "15"
